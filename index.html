@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#173753" />
+    <title>Gingerbread House Decoration Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --night: #173753;
+        --icing: #fffaf2;
+        --ginger: #7a3f1d;
+        --candy: #c8283c;
+        --mint: #17724f;
+        --gold: #ffd166;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+        font:
+          500 17px/1.5 Nunito,
+          system-ui,
+          sans-serif;
+        color: #35210f;
+        background: radial-gradient(circle at 50% 0, #2d5d84, var(--night) 70%)
+          fixed var(--night);
+      }
+      h1,
+      h2,
+      button {
+        font-family: Fredoka, Nunito, system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0 0 16px;
+        text-align: center;
+        color: var(--icing);
+        font-size: clamp(1.6rem, 5vw, 2.6rem);
+        line-height: 1.15;
+      }
+      main {
+        display: grid;
+        gap: 16px;
+        max-width: 1040px;
+        margin: 0 auto;
+      }
+      @media (min-width: 820px) {
+        main {
+          grid-template-columns: 1.1fr 1fr;
+          align-items: start;
+        }
+      }
+      .scene {
+        position: relative;
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+      }
+      .scene img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 24px;
+      }
+      .empty-space {
+        position: absolute;
+        width: clamp(34px, 11.5%, 58px);
+        aspect-ratio: 1;
+        padding: 0;
+        translate: -50% -50%;
+        border: 2px dashed #fff;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.18);
+        font-size: clamp(24px, 6vw, 36px);
+        line-height: 1;
+        cursor: pointer;
+      }
+      .empty-space.filled {
+        border-color: transparent;
+        background: none;
+        animation: pop 0.3s;
+      }
+      .can-place .empty-space:not(.filled) {
+        border-color: var(--gold);
+        background: rgb(255 209 102 / 0.35);
+      }
+      @keyframes pop {
+        50% {
+          scale: 1.35;
+        }
+      }
+      .hint {
+        margin: 10px 0 8px;
+        text-align: center;
+        color: var(--icing);
+      }
+      #palette {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+      }
+      .decoration {
+        flex: 1;
+        max-width: 60px;
+        min-height: 52px;
+        padding: 0;
+        font-size: 28px;
+        border: 3px solid transparent;
+        border-radius: 14px;
+        background: var(--icing);
+        cursor: pointer;
+      }
+      .decoration[aria-pressed="true"] {
+        border-color: var(--gold);
+        translate: 0 -4px;
+      }
+      .card {
+        padding: clamp(16px, 4vw, 28px);
+        background: var(--icing);
+        border: 6px solid var(--ginger);
+        border-radius: 28px;
+      }
+      .status {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+      }
+      #progress {
+        height: 16px;
+        margin: 6px 0 20px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #eadfce;
+      }
+      #progress-bar {
+        width: 0;
+        height: 100%;
+        border-radius: 99px;
+        background: repeating-linear-gradient(
+          45deg,
+          var(--candy) 0 10px,
+          #ff9aa5 10px 20px
+        );
+        transition: width 0.35s;
+      }
+      h2 {
+        margin: 0 0 16px;
+        font-size: clamp(1.2rem, 4vw, 1.5rem);
+        line-height: 1.3;
+      }
+      #answer-input {
+        width: 100%;
+        min-height: 52px;
+        margin-bottom: 10px;
+        padding: 12px 16px;
+        font: inherit;
+        border: 2px solid #c9ad8c;
+        border-radius: 14px;
+        background: #fff;
+      }
+      .button {
+        width: 100%;
+        min-height: 52px;
+        padding: 10px 18px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--mint);
+        border: 0;
+        border-radius: 14px;
+        cursor: pointer;
+      }
+      #choices {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 10px;
+      }
+      .secondary {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .secondary .button {
+        color: var(--ginger);
+        background: #f1e4d2;
+      }
+      #feedback {
+        min-height: 3em;
+        margin: 14px 0 0;
+        font-weight: 700;
+        color: var(--mint);
+      }
+      #feedback.wrong {
+        color: var(--candy);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #3b9eff;
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Decorate the Gingerbread House!</h1>
+    <main>
+      <section aria-label="Gingerbread house">
+        <div class="scene" id="image">
+          <img id="house" alt="Gingerbread house" />
+        </div>
+        <p class="hint">
+          Sweets to place: <strong id="available">0</strong>. Tap a sweet, then
+          a circle.
+        </p>
+        <div id="palette" role="group" aria-label="Choose a decoration"></div>
+      </section>
+
+      <section class="card">
+        <div class="status">
+          <span>Correct answers</span><span id="score"></span>
+        </div>
+        <div id="progress"><div id="progress-bar"></div></div>
+        <h2 id="question"></h2>
+        <form id="answer-form">
+          <input
+            type="text"
+            id="answer-input"
+            placeholder="Type your answer"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="send"
+            aria-label="Your answer"
+          />
+          <button class="button" type="submit" id="submit-answer">
+            Check answer
+          </button>
+        </form>
+        <div id="choices"></div>
+        <p id="feedback" aria-live="polite"></p>
+        <div class="secondary">
+          <button class="button" type="button" id="skip">Skip for now</button>
+          <button class="button" type="button" id="restart-game">
+            Start over
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const questions = [
+        {
+          question: "What did you do yesterday? (decorate / a house)",
+          answers: [
+            "I decorated a house",
+            "I decorated a house yesterday",
+            "Yesterday I decorated a house",
+          ],
+          explanation: "Use the past simple for finished actions.",
+        },
+        {
+          question:
+            "Find the mistake and type the correct form: 'She was decorate the cake yesterday.'",
+          answers: [
+            "decorated",
+            "was decorating",
+            "She decorated the cake yesterday",
+            "She was decorating the cake yesterday",
+          ],
+          explanation: "Say 'She decorated' or 'She was decorating'.",
+        },
+        {
+          question:
+            "Create a sentence: 'cake / decorated / yesterday'. Start with 'I'.",
+          answers: [
+            "I decorated the cake yesterday",
+            "I decorated a cake yesterday",
+            "Yesterday I decorated the cake",
+            "Yesterday I decorated a cake",
+          ],
+          explanation: "Use the past simple for completed actions.",
+        },
+        {
+          question: "Choose: 'What ... you doing when I called?'",
+          choices: ["were", "was"],
+          answers: ["were"],
+          explanation: "'You' always takes 'were'.",
+        },
+        {
+          question: "Past simple of 'bake'?",
+          answers: ["baked"],
+          explanation: "Bake → baked.",
+        },
+        {
+          question: "Past simple of 'make'?",
+          answers: ["made"],
+          explanation: "'Make' is irregular: made.",
+        },
+        {
+          question: "Past simple of 'buy'?",
+          answers: ["bought"],
+          explanation: "'Buy' is irregular: bought.",
+        },
+        {
+          question: "Past simple of 'put'?",
+          answers: ["put"],
+          explanation: "'Put' does not change.",
+        },
+        {
+          question: "Past simple of 'eat'?",
+          answers: ["ate"],
+          explanation: "'Eat' is irregular: ate.",
+        },
+        {
+          question: "Choose: 'I ... a star on the roof.'",
+          choices: ["put", "putting"],
+          answers: ["put"],
+          explanation: "A finished action takes the past simple.",
+        },
+        {
+          question: "Choose: 'She ... icing when the bell rang.'",
+          choices: ["was adding", "were adding"],
+          answers: ["was adding"],
+          explanation: "'She' takes 'was'.",
+        },
+        {
+          question: "Choose: 'They ... the door yesterday.'",
+          choices: ["paint", "painted"],
+          answers: ["painted"],
+          explanation: "'Yesterday' needs the past.",
+        },
+        {
+          question: "Fill in: 'He ... not like the candy.' (past)",
+          answers: ["did"],
+          explanation: "Past negative: did not + base verb.",
+        },
+        {
+          question: "Fill in: '... you decorate the tree?' (past)",
+          answers: ["did"],
+          explanation: "Past questions start with 'Did'.",
+        },
+        {
+          question: "Fill in: 'We ... very happy yesterday.' (be)",
+          answers: ["were"],
+          explanation: "'We' takes 'were'.",
+        },
+        {
+          question: "Fill in: 'The house ... beautiful.' (be, past)",
+          answers: ["was"],
+          explanation: "A singular subject takes 'was'.",
+        },
+        {
+          question: "Correct the verb: 'I goed to the shop.'",
+          answers: ["went", "I went to the shop"],
+          explanation: "'Go' is irregular: went.",
+        },
+        {
+          question: "Continuous form: 'While I was ... (bake), he arrived.'",
+          answers: ["baking"],
+          explanation: "Drop the 'e' and add '-ing'.",
+        },
+      ];
+
+      const QUESTIONS_PER_GAME = Math.min(12, questions.length);
+      const DECORATIONS = [
+        ["🍬", "candy"],
+        ["🍭", "lollipop"],
+        ["⭐", "star"],
+        ["❄️", "snowflake"],
+        ["🎄", "tree"],
+        ["🍓", "strawberry"],
+      ];
+      // Spot positions, in % of the house picture
+      const SLOTS = [
+        [50, 22],
+        [38, 35],
+        [62, 35],
+        [26, 48],
+        [50, 48],
+        [74, 48],
+        [26, 62],
+        [42, 62],
+        [58, 62],
+        [74, 62],
+        [30, 78],
+        [70, 78],
+      ];
+      // Shown when /gingerbread-house.png cannot be loaded
+      const FALLBACK_HOUSE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#8ec5e8"/>
+        <circle cx="340" cy="60" r="28" fill="#fff6c9"/>
+        <path d="M0 345Q100 320 200 345T400 340V400H0Z" fill="#fff"/>
+        <rect x="70" y="175" width="260" height="180" rx="6" fill="#b5713a"/>
+        <path d="M35 190L200 40L365 190Z" fill="#7a3f1d"/>
+        <path d="M35 190L200 40L365 190" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M172 355V292a28 28 0 0 1 56 0V355Z" fill="#5c2c10" stroke="#fff" stroke-width="4"/>
+      </svg>`;
+
+      const $ = (id) => document.getElementById(id);
+
+      let score = 0;
+      let available = 0;
+      let queue = [];
+      let misses = 0;
+      let selected = DECORATIONS[0][0];
+
+      const house = $("house");
+      house.addEventListener(
+        "error",
+        () => {
+          house.src = `data:image/svg+xml,${encodeURIComponent(FALLBACK_HOUSE)}`;
+        },
+        { once: true },
+      );
+      house.src = "/gingerbread-house.png";
+
+      function createButton(className, text, onClick) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.textContent = text;
+        button.addEventListener("click", onClick);
+        return button;
+      }
+
+      const slots = SLOTS.map(([x, y]) => {
+        const slot = createButton("empty-space", "", () =>
+          toggleDecoration(slot),
+        );
+        slot.style.left = `${x}%`;
+        slot.style.top = `${y}%`;
+        $("image").append(slot);
+        return slot;
+      });
+
+      DECORATIONS.forEach(([emoji, name]) => {
+        const button = createButton("decoration", emoji, () => {
+          selected = emoji;
+          for (const other of $("palette").children) {
+            other.setAttribute("aria-pressed", String(other === button));
+          }
+        });
+        button.setAttribute("aria-label", name);
+        button.setAttribute("aria-pressed", String(emoji === selected));
+        $("palette").append(button);
+      });
+
+      function setSlot(slot, emoji) {
+        slot.textContent = emoji;
+        slot.classList.toggle("filled", emoji !== "");
+        slot.setAttribute(
+          "aria-label",
+          emoji ? `Remove ${emoji}` : "Empty spot",
+        );
+      }
+
+      // Tap an empty circle to place a sweet, tap a sweet to take it back
+      function toggleDecoration(slot) {
+        if (slot.classList.contains("filled")) {
+          setSlot(slot, "");
+          available++;
+        } else if (available > 0) {
+          setSlot(slot, selected);
+          available--;
+        } else {
+          showFeedback("Answer a question to earn a sweet.", true);
+          return;
+        }
+        updateStatus();
+      }
+
+      // Fisher-Yates shuffle
+      function shuffle(items) {
+        const copy = [...items];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // Ignore case, extra spaces, quotes and punctuation
+      function normalize(text) {
+        return text
+          .toLowerCase()
+          .replace(/['"’‘“”.,!?]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function showFeedback(message, isWrong = false) {
+        $("feedback").textContent = message;
+        $("feedback").classList.toggle("wrong", isWrong);
+      }
+
+      function updateStatus() {
+        $("available").textContent = available;
+        $("score").textContent = `${score} / ${QUESTIONS_PER_GAME}`;
+        $("progress-bar").style.width =
+          `${(score / QUESTIONS_PER_GAME) * 100}%`;
+        $("image").classList.toggle("can-place", available > 0);
+      }
+
+      function loadQuestion() {
+        const current = queue[0];
+        misses = 0;
+        $("question").textContent = current
+          ? current.question
+          : "You did it! What did you decorate? What was your favorite decoration?";
+        $("answer-input").value = "";
+        $("answer-form").hidden = !current || Boolean(current.choices);
+        $("skip").hidden = queue.length < 2;
+        $("choices").replaceChildren(
+          ...(current?.choices ?? []).map((choice) =>
+            createButton("button", choice, () => checkAnswer(choice)),
+          ),
+        );
+      }
+
+      function checkAnswer(answer) {
+        const current = queue[0];
+        if (!current) return;
+
+        if (!normalize(answer)) {
+          showFeedback("Type an answer first.", true);
+        } else if (
+          current.answers.some(
+            (valid) => normalize(valid) === normalize(answer),
+          )
+        ) {
+          score++;
+          available++;
+          queue.shift();
+          showFeedback(`Correct! ${current.explanation} You earned a sweet.`);
+          updateStatus();
+          loadQuestion();
+        } else {
+          misses++;
+          showFeedback(
+            misses < 2
+              ? "Not quite. Try again."
+              : `Not quite. The answer starts with "${current.answers[0].slice(0, 2)}".`,
+            true,
+          );
+        }
+      }
+
+      function startGame() {
+        score = 0;
+        available = 0;
+        queue = shuffle(questions).slice(0, QUESTIONS_PER_GAME);
+        slots.forEach((slot) => setSlot(slot, ""));
+        showFeedback("");
+        updateStatus();
+        loadQuestion();
+      }
+
+      $("answer-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        checkAnswer($("answer-input").value);
+      });
+
+      $("skip").addEventListener("click", () => {
+        queue.push(queue.shift());
+        showFeedback("");
+        loadQuestion();
+      });
+
+      $("restart-game").addEventListener("click", () => {
+        const hasProgress = score > 0 && queue.length > 0;
+        if (
+          !hasProgress ||
+          confirm("Start over? Your decorations will be removed.")
+        ) {
+          startGame();
+        }
+      });
+
+      startGame();
+    </script>
+  </body>
+</html>
